@@ -49,12 +49,12 @@ def train(args, model, train_loader, val_loader, optimizer, scheduler, criterion
             postfix_kwargs = {"loss": 0}
             optimizer.zero_grad()
             features, past_label, trans_off_future, trans_future_target, target_actionness = data
-            features = features.to(device) #[B, S, C]
-            past_label = past_label.to(device) #[B, S]
-            trans_off_future = trans_off_future.to(device)
-            trans_future_target = trans_future_target.to(device)
-            trans_off_future_mask = (trans_off_future != pad_idx).long().to(device) # Mask off padding in ground truth predictions. Not relevant when using background
-            target_actionness = target_actionness.to(device)
+            features = features.to(device) #[B, S, C] # fgdebug_06 - 4,32,3,448,796 shape, i.e. B, seq len, (feat channel, x, y), where feat channel is 3 for RGB.
+            past_label = past_label.to(device) #[B, S] # fgdebug_06 - 4,32 shape, i.e. B, seq len.
+            trans_off_future = trans_off_future.to(device) # fgdebug_06 -4, 8 shape
+            trans_future_target = trans_future_target.to(device) # fgdebug_06 - 4,8 shape
+            trans_off_future_mask = (trans_off_future != pad_idx).long().to(device) # Mask off padding in ground truth predictions. Not relevant when using background # fgdebug_06 - 4,8 shape
+            target_actionness = target_actionness.to(device) # fgdebug_06 - 4,8 shape
 
             target_off = trans_off_future*trans_off_future_mask # Mask off padding in ground truth offsets. Not relevant when using background
             target = trans_future_target

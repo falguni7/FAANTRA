@@ -51,8 +51,9 @@ def main():
     if not args.checkpoint_path is None:
         checkpoint = torch.load(args.checkpoint_path, map_location=device)
 
-    # initialize wandb
-    wandb.login()
+    # initialize wandb (# fgdebug_02)
+    if args.wandb_mode == "online":
+        wandb.login()
     if checkpoint.get("wandb_run_id", None) is None or args.wandb_mode != "online" or args.wandb_new_id:
         wandb.init(config = args,
                 dir = "wandb_logs/",

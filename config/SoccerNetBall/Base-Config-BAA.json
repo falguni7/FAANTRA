@@ -1,14 +1,34 @@
 {
-    "frame_dir": "/Path/To/BAA/Dataset/224p",
-    "save_dir": "/Path/To/Project/save",
-    "store_dir": "/Path/To/BAA/Dataset/224p",
+    "frame_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetball/720p/",
+    "save_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/save/",
+    "store_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetballanticipation/",
+    "fgdebug_tag_latest": "# fgdebug_05",
+    "fgdebug_tags": [
+        "# fgdebug_01",
+        "# fgdebug_02",
+        "# fgdebug_03",
+        "# fgdebug_04",
+        "# fgdebug_05"
+    ],
     "store_mode": "load",
     "batch_size": 4,
     "clip_len": 64,
     "dataset": "soccernetballanticipation",
     "radi_smoothing": 4,
     "excluded_classes": [],
-    "class_weights": [0.03, 0.15, 0.2, 1, 1, 2, 3, 4.5, 1.4, 3.4, 10],
+    "class_weights": [
+        0.03,
+        0.15,
+        0.2,
+        1,
+        1,
+        2,
+        3,
+        4.5,
+        1.4,
+        3.4,
+        10
+    ],
     "eos_weight": 0.1,
     "offset_loss_weight": 10,
     "epoch_num_frames": 500000,
@@ -23,7 +43,9 @@
     "sgp_r": 4,
     "num_workers": 4,
     "weight_decay": 5e-3,
-    "obs_perc": [0.5],
+    "obs_perc": [
+        0.5
+    ],
     "test_obs_perc": 0.5,
     "pred_perc": 0.5,
     "n_query": 8,
@@ -37,6 +59,6 @@
     "mask_attn": true,
     "mask_attn_window_src": 15,
     "mask_attn_window_tgt": 19,
-    "wandb_mode": "online",
+    "wandb_mode": "disabled",
     "use_jointtrain": false
 }

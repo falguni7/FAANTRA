@@ -1,14 +1,30 @@
 {
-    "frame_dir": "/Path/To/BAS/Dataset/spotting-ball-2024/",
-    "save_dir": "/Path/To/Project/save/",
-    "store_dir": "/Path/To/BAS/Dataset/spotting-ball-2024/",
+    "frame_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetball/720p/",
+    "save_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/save/",
+    "store_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetball/",
+    "fgdebug_tag": "# fgdebug_01",
     "store_mode": "load",
     "batch_size": 4,
     "clip_len": 64,
     "dataset": "soccernetball",
     "radi_smoothing": 4,
-    "excluded_classes": [11,12],
-    "class_weights": [0.03, 0.15, 0.2, 1, 1, 2, 3, 4.5, 1.4, 3.4, 10],
+    "excluded_classes": [
+        11,
+        12
+    ],
+    "class_weights": [
+        0.03,
+        0.15,
+        0.2,
+        1,
+        1,
+        2,
+        3,
+        4.5,
+        1.4,
+        3.4,
+        10
+    ],
     "eos_weight": 0.1,
     "offset_loss_weight": 10,
     "epoch_num_frames": 500000,
@@ -23,7 +39,9 @@
     "sgp_r": 4,
     "num_workers": 4,
     "weight_decay": 5e-3,
-    "obs_perc": [0.5],
+    "obs_perc": [
+        0.5
+    ],
     "test_obs_perc": 0.5,
     "pred_perc": 0.5,
     "n_query": 8,

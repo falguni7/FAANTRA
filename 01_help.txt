@@ -1,0 +1,29 @@
+1. conda activate soccernet_challenge
+
+2. Download the dataset using: python setup_dataset_BAA.py --download-key {NDA key} 
+
+3. # fgdebug_01 Updated local absolute paths in config files and added fgdebug tag field:
+	- config/SoccerNetBall/Base-Config-BAS.json
+	- config/SoccerNetBall/Base-Config-BAA.json
+	- config/SoccerNetBall/Base-Config-Joint.json
+	Also added persistent fgdebug tagging rule to .github/copilot-instructions.md.
+
+4. # fgdebug_02 Fixed W&B blocking training startup:
+	- main.py: only call wandb.login() when wandb_mode is "online"
+	- config/SoccerNetBall/Base-Config-BAA.json: set "wandb_mode" to "disabled" for local runs without W&B auth
+	- config/SoccerNetBall/Base-Config-BAA.json: updated "fgdebug_tag" to "# fgdebug_02"
+
+5. # fgdebug_03 Fixed BAA frame path mismatch causing FileNotFoundError:
+	- config/SoccerNetBall/Base-Config-BAA.json: updated "frame_dir" to "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetball/720p/"
+	- config/SoccerNetBall/Base-Config-BAA.json: updated "fgdebug_tag" to "# fgdebug_03"
+
+6. # fgdebug_04 Switched BAA config to training mode after successful store pass:
+	- config/SoccerNetBall/Base-Config-BAA.json: changed "store_mode" from "store" to "load"
+	- config/SoccerNetBall/Base-Config-BAA.json: updated "fgdebug_tag" to "# fgdebug_04"
+
+7. # fgdebug_05 Preserve tag history and add debug launch config:
+	- .github/copilot-instructions.md: updated FGDebug rule to keep old tags and append new tags in JSON metadata
+	- config/SoccerNetBall/Base-Config-BAA.json: replaced single tag field with cumulative fields: "fgdebug_tag_latest" and "fgdebug_tags"
+	- .vscode/launch.json: added VS Code debug configurations for stepping through training/evaluation flow
+
+8. # fgdebug_06 - running debug mode training
