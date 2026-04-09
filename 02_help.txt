@@ -1,0 +1,37 @@
+# fgdebug_07
+
+Helper Material: Fixing "module: not found" in VS Code terminal
+
+1. Problem
+The command "type module" returned:
+- bash: type: module: not found
+
+This prevented usage of Environment Modules commands such as "module load ...".
+
+2. Why it happened
+- The shell session was started by VS Code with a custom non-login initialization path.
+- The script /etc/profile.d/modules.sh exists on this cluster but is intentionally blank, so sourcing it does not define the module function.
+- The real module initialization on this system is done through:
+  tclsh /apps/modules/modulecmd.tcl bash autoinit
+
+3. Correct root cause summary
+The module system was installed, but the active shell startup path did not run the real initialization command that defines the "module" shell function.
+
+4. Fix applied
+Updated ~/.bashrc with robust initialization logic:
+- If "module" is missing, initialize using:
+  /usr/bin/tclsh /apps/modules/modulecmd.tcl bash autoinit
+- Added fallback sources for portability:
+  /usr/share/Modules/init/bash
+  /etc/profile.d/modules.sh
+
+5. Validation done
+After sourcing ~/.bashrc (and in fresh interactive shells):
+- "type module" returns "module is a function"
+- "module --version" returns a valid Modules release (5.0.1 on this host)
+
+6. Reuse guidance for future
+If "module" is not found again:
+- Check whether the session is login/non-login and whether ~/.bashrc is loaded.
+- Verify which module init path is valid on that host.
+- Prefer host-specific autoinit command when available (as in /apps/modules/modulecmd.tcl on this cluster).

@@ -27,3 +27,6 @@
 	- .vscode/launch.json: added VS Code debug configurations for stepping through training/evaluation flow
 
 8. # fgdebug_06 - running debug mode training
+
+9. # fgdebug_07 Added helper note for Environment Modules command issue:
+	- 02_help.txt: summarized the problem (module command not found), root cause (empty modules.sh plus VS Code non-login shell behavior), and robust fix (initialize via /apps/modules/modulecmd.tcl in ~/.bashrc with fallbacks)
