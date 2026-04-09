@@ -54,7 +54,9 @@ class ActionSpotDataset(Dataset):
             use_actionness = False,         # Use actionness instead of EOS
             use_anchors = False,            # Use temporal anchors for the model
             cheating_dataset = False,       # Cheating dataset that gives model anticipation frames instead of observed frames
-            cheating_range = None           # Range of video to provide when cheating
+                cheating_range = None,          # Range of video to provide when cheating
+                train_fraction=1.0,             # Fraction of clips to keep for training smoke tests
+                train_fraction_seed=42          # Seed used when selecting the training subset
             # TODO: Add a specific observation percentage when doing test dataset
     ):
         self._src_file = label_file
@@ -91,6 +93,8 @@ class ActionSpotDataset(Dataset):
         self._use_anchors = use_anchors
         self._cheating_dataset = cheating_dataset
         self._cheating_range = cheating_range
+        self._train_fraction = train_fraction
+        self._train_fraction_seed = train_fraction_seed
         assert not (anticipate_background and use_actionness), "Cannot anticipate background and use actionness at the same time"
         if use_anchors: assert (use_anchors and (anticipate_background or use_actionness)), "Cannot use anchors with EOS, needs to use background or actionness"
         self.NONE = 0
@@ -118,6 +122,27 @@ class ActionSpotDataset(Dataset):
             self._load_clips()
 
         self._total_len = len(self._frame_paths)
+        self._apply_train_fraction()
+        self._total_len = len(self._frame_paths)
+
+    def _apply_train_fraction(self):
+        if self._train_fraction >= 1.0:
+            return
+        assert self._train_fraction > 0, "train_fraction must be greater than zero"
+        if self._total_len <= 1:
+            return
+
+        subset_len = max(1, int(math.ceil(self._total_len * self._train_fraction)))
+        if subset_len >= self._total_len:
+            return
+
+        rng = random.Random(self._train_fraction_seed)
+        selected_indices = sorted(rng.sample(range(self._total_len), subset_len))
+        self._frame_paths = [self._frame_paths[i] for i in selected_indices]
+        self._labels_store = [self._labels_store[i] for i in selected_indices]
+        if self._radi_displacement > 0:
+            self._labelsD_store = [self._labelsD_store[i] for i in selected_indices]
+        print(f'Using training subset fraction {self._train_fraction:.4f}: kept {len(self._frame_paths)} / {self._total_len} clips')
 
     def _store_clips_anticipation(self):
         #Initialize frame paths list

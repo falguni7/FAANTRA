@@ -2,13 +2,15 @@
     "frame_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetball/720p/",
     "save_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/save/",
     "store_dir": "/vol/ideadata/un92ulyc/soccernet_challenges/ball_action_anticipation/FAANTRA/data/soccernetballanticipation/",
-    "fgdebug_tag_latest": "# fgdebug_05",
+    "fgdebug_tag_latest": "# fgdebug_09",
     "fgdebug_tags": [
         "# fgdebug_01",
         "# fgdebug_02",
         "# fgdebug_03",
         "# fgdebug_04",
-        "# fgdebug_05"
+        "# fgdebug_05",
+        "# fgdebug_08",
+        "# fgdebug_09"
     ],
     "store_mode": "load",
     "batch_size": 4,
@@ -34,7 +36,7 @@
     "epoch_num_frames": 500000,
     "feature_arch": "rny004_gsf",
     "learning_rate": 0.0001,
-    "num_epochs": 30,
+    "num_epochs": 1,
     "warm_up_epochs": 3,
     "start_map_epoch": 10,
     "temporal_arch": "none",

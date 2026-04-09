@@ -3,6 +3,7 @@ File containing the function to load all the frame datasets.
 """
 
 #Standard imports
+import math
 import os
 
 #Local imports
@@ -23,6 +24,8 @@ def get_datasets(args, label_pad_idx, n_class):
     classes = load_classes(os.path.join('data', args.dataset, 'class.txt'))
 
     dataset_len = args.epoch_num_frames // args.clip_len
+    train_dataset_len = max(1, int(math.ceil(dataset_len * args.train_data_fraction)))
+    val_dataset_len = max(1, int(math.ceil((dataset_len // 4) * args.train_data_fraction)))
     stride = STRIDE
     overlap = OVERLAP
     if args.dataset == 'soccernet':
@@ -45,19 +48,22 @@ def get_datasets(args, label_pad_idx, n_class):
 
     # Create training dataset
     print('Dataset size:', dataset_len)
+    if args.train_data_fraction < 1.0:
+        print('Training data fraction:', args.train_data_fraction, '=>', train_dataset_len, 'samples per epoch')
     if args.cheating_dataset:
         train_data = ActionSpotDataset(
             classes, os.path.join('data', args.dataset, 'train.json'),
             args.frame_dir, args.store_dir, args.store_mode, 
-            args.clip_len, dataset_len,
+            args.clip_len, train_dataset_len,
             label_pad_idx, n_class, **dataset_kwargs)
         print("Cheating training dataset")
     else:
         train_data = ActionSpotDataset(
             classes, os.path.join('data', args.dataset, 'train.json'),
             args.frame_dir, args.store_dir, args.store_mode, 
-            args.clip_len, dataset_len,
-            label_pad_idx, n_class, **dataset_kwargs)
+            args.clip_len, train_dataset_len,
+            label_pad_idx, n_class, train_fraction=args.train_data_fraction,
+            train_fraction_seed=args.seed, **dataset_kwargs)
     train_data.print_info()
 
     # Create validation dataset
@@ -72,7 +78,7 @@ def get_datasets(args, label_pad_idx, n_class):
         val_data = ActionSpotDataset(
             classes, os.path.join('data', args.dataset, 'val.json'),
             args.frame_dir, args.store_dir, args.store_mode,
-            args.clip_len, dataset_len // 4,
+            args.clip_len, val_dataset_len,
             label_pad_idx, n_class, **dataset_kwargs)
     val_data.print_info()
 
@@ -110,15 +116,16 @@ def get_datasets(args, label_pad_idx, n_class):
             jointtrain_train_data = ActionSpotDataset(
                 jointtrain_classes, os.path.join('data', args.jointtrain['dataset'], 'train.json'),
                 args.jointtrain['frame_dir'], args.jointtrain['store_dir'], args.store_mode,
-                args.clip_len, dataset_len,
+                args.clip_len, train_dataset_len,
                 label_pad_idx, n_class_jointtrain, **dataset_jointtrain_kwargs)
             print("Cheating training joint-training dataset")
         else:
             jointtrain_train_data = ActionSpotDataset(
                 jointtrain_classes, os.path.join('data', args.jointtrain['dataset'], 'train.json'),
                 args.jointtrain['frame_dir'], args.jointtrain['store_dir'], args.store_mode,
-                args.clip_len, dataset_len,
-                label_pad_idx, n_class_jointtrain, **dataset_jointtrain_kwargs)
+                args.clip_len, train_dataset_len,
+                label_pad_idx, n_class_jointtrain, train_fraction=args.train_data_fraction,
+                train_fraction_seed=args.seed, **dataset_jointtrain_kwargs)
         jointtrain_train_data.print_info()
 
         # Create validation joint-train dataset
@@ -133,7 +140,7 @@ def get_datasets(args, label_pad_idx, n_class):
             jointtrain_val_data = ActionSpotDataset(
                 jointtrain_classes, os.path.join('data', args.jointtrain['dataset'], 'val.json'),
                 args.jointtrain['frame_dir'], args.jointtrain['store_dir'], args.store_mode,
-                args.clip_len, dataset_len // 4,
+                args.clip_len, val_dataset_len,
                 label_pad_idx, n_class_jointtrain, **dataset_jointtrain_kwargs)
         jointtrain_val_data.print_info()
 

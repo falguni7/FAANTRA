@@ -30,3 +30,23 @@
 
 9. # fgdebug_07 Added helper note for Environment Modules command issue:
 	- 02_help.txt: summarized the problem (module command not found), root cause (empty modules.sh plus VS Code non-login shell behavior), and robust fix (initialize via /apps/modules/modulecmd.tcl in ~/.bashrc with fallbacks)
+
+10. # fgdebug_08 Added a BAA smoke-test fraction flag and CUDA 1 training command:
+	- opts.py: added "--train-data-fraction" with a default of 1.0 so full training remains the default
+	- dataset/datasets.py and dataset/frame.py: use the fraction to shrink train/joint-train samples while keeping validation unchanged
+	- main.py: restored the conditional wandb.login() guard so BAA smoke tests with "wandb_mode": "disabled" do not require an API key
+	- config/SoccerNetBall/Base-Config-BAA.json: advanced the fgdebug metadata to include # fgdebug_08
+	- Smoke test command on GPU 1:
+	  CUDA_VISIBLE_DEVICES=1 python main.py config/SoccerNetBall/Base-Config-BAA.json baa_smoke_test --train-data-fraction 0.02
+
+11. # fgdebug_09 Trimmed the BAA smoke-test config to one epoch for a faster run:
+	- config/SoccerNetBall/Base-Config-BAA.json: changed "num_epochs" from 30 to 1 and advanced the fgdebug metadata to # fgdebug_09
+	- This smoke test will be launched with unbuffered logging and a 0.001 training fraction to keep the run short
+
+12. # fgdebug_10 Shortened the smoke-test validation path and fixed the 1-epoch LR schedule:
+	- dataset/datasets.py: scale the validation sample count with the same smoke fraction so the smoke test stays short
+	- main.py: use linear warmup only when num_epochs is not longer than the warmup window
+
+13. # fgdebug_11 Added a smoke-test-only switch to skip final test evaluation:
+	- opts.py: added "--skip-final-eval" so smoke runs can stop after training and validation
+	- main.py: gate the final test-set evaluation behind the new flag so the default full-training path is unchanged

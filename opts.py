@@ -6,6 +6,10 @@ def get_args():
     parser.add_argument("config", type=str, help="Path to config file")
     parser.add_argument('model', type=str, help='Model name')
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument("--train-data-fraction", type=float, default=1.0,
+                        help="Fraction of training clips and steps to use. 1.0 keeps the full training set.")
+    parser.add_argument("--skip-final-eval", action='store_true',
+                        help="Skip the final test-set evaluation after training. Useful for smoke tests.")
     # From FUTR
     parser.add_argument("--cpu", action='store_true', help='run in cpu')
     parser.add_argument("--checkpoint-path", type=str, help="Path to checkpoint to load. Only use if planning to load a checkpoint.")
@@ -35,6 +39,8 @@ def update_args(args, config):
     args.sgp_r = config['sgp_r']    # r factor in SGP and SGP-Mixer layers
 
     args.num_workers = config['num_workers']    # Number of workers to use for data loading
+    args.train_data_fraction = config.get('train_data_fraction', args.train_data_fraction)
+    assert 0 < args.train_data_fraction <= 1.0, "train-data-fraction must be in the interval (0, 1]"
     # Load the dual training arguments
     if 'jointtrain' in config and config['use_jointtrain'] :
         args.jointtrain = config['jointtrain']

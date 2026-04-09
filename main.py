@@ -21,6 +21,10 @@ device = torch.device('cuda')
 
 def get_lr_scheduler(args, optimizer, num_steps_per_epoch):
     cosine_epochs = args.epochs - args.warm_up_epochs
+    if cosine_epochs <= 0:
+        print('Using Linear Warmup only ({}) for smoke-test-sized runs'.format(args.epochs))
+        return LinearLR(optimizer, start_factor=0.01, end_factor=1.0,
+                        total_iters=max(1, args.epochs * num_steps_per_epoch))
     print('Using Linear Warmup ({}) + Cosine Annealing LR ({})'.format(
         args.warm_up_epochs, cosine_epochs))
     return ChainedScheduler([
@@ -51,7 +55,7 @@ def main():
     if not args.checkpoint_path is None:
         checkpoint = torch.load(args.checkpoint_path, map_location=device)
 
-    # initialize wandb (# fgdebug_02)
+    # initialize wandb (# fgdebug_08)
     if args.wandb_mode == "online":
         wandb.login()
     if checkpoint.get("wandb_run_id", None) is None or args.wandb_mode != "online" or args.wandb_new_id:
@@ -174,6 +178,10 @@ def main():
                                         best_model_path=best_model_path)
     
     # Load best checkpoint and evaluate it on test dataset
+    if args.skip_final_eval:
+        print("Skipping final test evaluation for smoke test.")
+        wandb.finish(quiet=True)
+        return
     if not best_model_path == "":
         best_checkpoint = torch.load(best_model_path, map_location=device)
         model.load_state_dict(best_checkpoint)
