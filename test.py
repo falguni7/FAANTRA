@@ -1,6 +1,16 @@
+# fgdebug_12: Configure local weight cache for offline use
+import os
+import sys
+_repo_root = os.path.dirname(os.path.abspath(__file__))
+_local_cache = os.path.join(_repo_root, 'pretrained_weights')
+os.makedirs(_local_cache, exist_ok=True)
+os.makedirs(os.path.join(_local_cache, 'hub'), exist_ok=True)
+os.environ['TORCH_HOME'] = _local_cache
+os.environ['HF_HOME'] = _local_cache
+# Now safe to import torch and other libraries
+
 import torch
 import json
-import os
 import argparse
 import numpy as np
 from opts import update_args

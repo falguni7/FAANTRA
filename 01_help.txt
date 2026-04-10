@@ -50,3 +50,58 @@
 13. # fgdebug_11 Added a smoke-test-only switch to skip final test evaluation:
 	- opts.py: added "--skip-final-eval" so smoke runs can stop after training and validation
 	- main.py: gate the final test-set evaluation behind the new flag so the default full-training path is unchanged
+
+14. # fgdebug_12 Added local caching for pretrained weights to enable offline training:
+	MOTIVATION:
+	  - RegNetY backbone weights are downloaded from timm on each first run (large files, internet required)
+	  - Users on remote machines without internet access cannot train models
+	  - Solution: Cache weights locally in repo and transfer between machines
+	
+	FILES CREATED:
+	  - pretrained_weights/: New directory in repo root for storing cached weights
+	  - setup_weights_cache.py: Script to download all RegNetY variants to local cache
+	  - weight_cache_utils.py: Utility module for cache status, transfer prep, and management
+	
+	FILES MODIFIED:
+	  - main.py: Set TORCH_HOME to ./pretrained_weights/ at module load time (before imports)
+	  - test.py: Set TORCH_HOME to ./pretrained_weights/ at module load time (before imports)
+	
+	USAGE WORKFLOW:
+	  
+	  [First Machine - Download Weights]
+	  $ python setup_weights_cache.py
+	    → Downloads RegNetY 002, 004, 006, 008 to ./pretrained_weights/
+	    → Creates hub/timm/ directory structure with weight files
+	  
+	  [Check Cache Status]
+	  $ python weight_cache_utils.py
+	    → Shows cache directory, file count, total size
+	    → Displays transfer instructions
+	  
+	  [Transfer to Remote Machine - Option A (Manual)]
+	  $ tar -czf pretrained_weights.tar.gz pretrained_weights/
+	  $ scp pretrained_weights.tar.gz user@remote:/path/to/FAANTRA/
+	  $ cd /path/to/FAANTRA && tar -xzf pretrained_weights.tar.gz
+	  
+	  [Transfer to Remote Machine - Option B (Automated)]
+	  $ python weight_cache_utils.py create-archive
+	    → Creates pretrained_weights.tar.gz (ready to transfer)
+	  $ scp pretrained_weights.tar.gz user@remote:/path/to/FAANTRA/
+	  
+	  [Remote Machine - Run Training]
+	  $ python main.py config/SoccerNetBall/Base-Config-BAA.json model_name
+	    → Automatically loads weights from ./pretrained_weights/
+	    → No internet download required
+	    → Training proceeds offline
+	
+	HOW IT WORKS:
+	  - TORCH_HOME environment variable controls where torch/timm cache weights
+	  - main.py and test.py set TORCH_HOME to local ./pretrained_weights/ directory
+	  - timm.create_model(..., pretrained=True) now uses local cache instead of downloading
+	  - First run downloads weights; subsequent runs use cached copies
+	  - Weight files stored in subdirectory structure: pretrained_weights/hub/timm/models_timm/<model_name>.pth
+	
+	CURRENT CACHE STATUS:
+	  On current machine, weights have NOT been downloaded yet.
+	  To populate the cache, run: python setup_weights_cache.py
+	  Cache will then be usable for all future training runs and can be transferred.

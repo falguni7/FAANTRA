@@ -1,0 +1,2 @@
+# This directory stores pretrained model weights to avoid re-downloading from the internet.
+# See setup_weights_cache.py for automatic cache setup.
